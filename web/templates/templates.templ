@@ -1,0 +1,39 @@
+package templates
+
+templ Layout() {
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+    <meta charset="UTF-8" />
+    <title>Observely - Monitor de Eventos</title>
+    <style>
+        body { font-family: sans-serif; padding: 1rem; background: #111; color: #eee; }
+        .event { margin-bottom: 1rem; border-bottom: 1px solid #444; padding-bottom: 0.5rem; }
+        .rule { color: #ff4; }
+        .stream { font-size: 0.9rem; color: #aaa; }
+        .msg { font-family: monospace; color: #0f0; }
+    </style>
+    </head>
+    <body>
+    <h1>Observely - Monitor de Eventos</h1>
+    <div id="events"></div>
+
+    <script>
+        const eventsDiv = document.getElementById("events");
+        const ws = new WebSocket("ws://" + location.host + "/ws");
+
+        ws.onmessage = function (msg) {
+        const e = JSON.parse(msg.data);
+        const el = document.createElement("div");
+        el.className = "event";
+        el.innerHTML = `
+            <div><strong class="rule">${e.rule_id}</strong> - <span class="stream">${e.stream}</span></div>
+            <div class="msg">${e.message}</div>
+            <div><small>${new Date(e.timestamp * 1000).toLocaleString()} - ${e.app_name}</small></div>
+        `;
+        eventsDiv.prepend(el);
+        };
+    </script>
+    </body>
+    </html>
+}
